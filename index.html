@@ -117,8 +117,9 @@
             }
             exitTimer = setTimeout(() => { exitCount = 0; }, 600);
         });
-
-        async function loadArticle(title) {
+        
+    async function loadArticle(title) {
+        
             window.scrollTo(0, 1);
             const container = document.getElementById('article-container');
             const loader = document.getElementById('loader');
@@ -126,30 +127,36 @@
             loader.style.display = 'block';
 
             try {
-                // 1. Buscar el título exacto primero (admite minúsculas y erratas)
-                const searchUrl = "https://wikipedia.org" + encodeURIComponent(title) + "&limit=1&namespace=0&format=json&origin=*";
+                // 1. Buscar título exacto mediante la API REST
+                const searchUrl = "https://wikipedia.org" + encodeURIComponent(title) + "&limit=1";
                 const searchRes = await fetch(searchUrl);
                 const searchData = await searchRes.json();
                 
-                const exactTitle = (searchData.at(1) && searchData.at(1).at(0)) ? searchData.at(1).at(0) : title;
-
-                // 2. Descargar el artículo usando formatversion=2 (sin corchetes)
-                const url = "https://wikipedia.org" + encodeURIComponent(exactTitle) + "&format=json&formatversion=2&origin=*&prop=text&redirects=1";
-                const response = await fetch(url);
-                const data = await response.json();
-
-                if (data.error || !data.parse) {
+                const pageObj = searchData.pages && searchData.pages.at(0);
+                if (!pageObj) {
                     container.innerHTML = "<h1>No se encontraron resultados</h1><p>No existe ningún artículo llamado " + title + ".</p>";
-                } else {
-                    processAndRender(data.parse.title, data.parse.text);
+                    loader.style.display = 'none';
+                    container.style.display = 'block';
+                    return;
                 }
+
+                const exactTitle = pageObj.title;
+                const exactKey = pageObj.key;
+
+                // 2. Obtener el HTML del artículo desde el endpoint REST oficial
+                const htmlUrl = "https://wikipedia.org" + encodeURIComponent(exactKey);
+                const htmlRes = await fetch(htmlUrl);
+                const htmlText = await htmlRes.text();
+
+                processAndRender(exactTitle, htmlText);
             } catch (error) {
-                container.innerHTML = "<h1>No se pudo cargar</h1><p>Inténtalo de nuevo con otra palabra.</p>";
+                container.innerHTML = "<h1>Error</h1><p>" + error.message + "</p>";
             }
 
             loader.style.display = 'none';
             container.style.display = 'block';
         }
+
 
         function processAndRender(title, htmlString) {
             const parser = new DOMParser();
@@ -167,12 +174,12 @@
                     const href = a.getAttribute('href');
                     const linkText = a.textContent.trim();
                     const cleanLinkWord = normalizeText(linkText);
-                    const isWikiArticle = href && href.startsWith('/wiki/') && !href.includes(':');
+                    const isWikiArticle = href && (href.startsWith('/wiki/') || href.startsWith('./')) && !href.includes(':');
                     const charAtPos = cleanLinkWord.charAt(letterPosition - 1);
                     const matchesForce = neededChar && (charAtPos === neededChar);
 
                     if (isWikiArticle && (matchesForce || !isForcing)) {
-                        const targetArticle = decodeURIComponent(href.replace('/wiki/', '').replace(/_/g, ' '));
+                        const targetArticle = decodeURIComponent(href.replace('/wiki/', '').replace('./', '').replace(/_/g, ' '));
                         const newLink = document.createElement('a');
                         newLink.className = 'wiki-link';
                         newLink.textContent = linkText;
