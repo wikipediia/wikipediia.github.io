@@ -167,16 +167,27 @@
         function processAndRender(title, htmlString) {
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlString, 'text/html');
-            const paragraphs = Array.from(doc.querySelectorAll('p')).filter(p => p.textContent.trim().length > 40).slice(0, 8);
+            const blocks = Array.from(doc.querySelectorAll('p, h2, h3'))
+                .filter(el => el.textContent.trim().length > 25 && !el.closest('.infobox, .navbox, .reflist'))
+                .slice(0, 30);
             
             const isForcing = targetWord.length > 0 && currentStep < targetWord.length;
             const neededChar = isForcing ? targetWord.charAt(currentStep) : null;
             let validLinksFound = 0;
             let finalHtml = "<h1>" + title + "</h1>";
 
-            paragraphs.forEach(p => {
-                p.querySelectorAll('sup').forEach(sup => sup.remove());
-                p.querySelectorAll('a').forEach(a => {
+            blocks.forEach(el => {
+                const tag = el.tagName.toLowerCase();
+                if (tag === 'h2' || tag === 'h3') {
+                    const secTitle = el.textContent.replace(/\[editar\]/gi, '').trim();
+                    if (secTitle && secTitle !== "Referencias" && secTitle !== "Enlaces externos") {
+                        finalHtml += "<h3>" + secTitle + "</h3>";
+                    }
+                    return;
+                }
+
+                el.querySelectorAll('sup, .IPA, .reference').forEach(rem => rem.remove());
+                el.querySelectorAll('a').forEach(a => {
                     const href = a.getAttribute('href') || "";
                     const rel = a.getAttribute('rel') || "";
                     const linkText = a.textContent.trim();
@@ -184,7 +195,7 @@
 
                     const isWikiArticle = (rel.includes('WikiLink') || href.startsWith('./') || href.startsWith('/wiki/')) && !href.includes(':');
                     const charAtPos = cleanLinkWord.charAt(letterPosition - 1);
-                    const matchesForce = neededChar && (charAtPos === neededChar);
+                    const matchesForce = neededChar && (charAtPos === neededChar) && cleanLinkWord.length >= 2;
 
                     if (isWikiArticle && (matchesForce || !isForcing)) {
                         const rawTarget = a.getAttribute('title') || decodeURIComponent(href.replace('./', '').replace('/wiki/', '').replace(/_/g, ' '));
@@ -201,19 +212,13 @@
                         a.replaceWith(span);
                     }
                 });
-                finalHtml += "<p>" + p.innerHTML + "</p>";
+                finalHtml += "<p>" + el.innerHTML + "</p>";
             });
 
             if (isForcing && validLinksFound === 0) {
-                const dictionary = [
-                    "Ajedrez", "Ojo", "Eje", "Roma", "Sol", "Poesía", "España", "Isla", "Astronomía",
-                    "Ciencia", "Lengua", "México", "Biología", "Cultura", "Democracia", "Economía",
-                    "Filosofía", "Geografía", "Historia", "Ingeniería", "Júpiter", "Literatura",
-                    "Matemáticas", "Naturaleza", "Océano", "Psicología", "Química", "Religión",
-                    "Sociología", "Tecnología", "Universo", "Volcán", "Zoología", "Europa", "América",
-                    "Sistema solar", "Planeta Tierra", "Inteligencia artificial", "Imperio romano", "Edad Media"
-                ];
-                const fallbackWords = dictionary.filter(w => normalizeText(w).charAt(letterPosition - 1) === neededChar).slice(0, 4);
+                const rawList = "Ajedrez|Ojo|Eje|Roma|Sol|Poesía|España|Isla|Astronomía|Ciencia|Lengua|México|Biología|Cultura|Democracia|Economía|Filosofía|Geografía|Historia|Ingeniería|Júpiter|Kilómetro|Literatura|Matemáticas|Naturaleza|Océano|Psicología|Química|Religión|Sociología|Tecnología|Universo|Volcán|Waterloo|Xilófono|Yacimiento|Zoología|Europa|América|África|Asia|Oceanía|Sistema solar|Planeta Tierra|Inteligencia artificial|Imperio romano|Edad Media|Renacimiento|Arquitectura|Música clásica|Cine|Televisión|Internet|Mitología griega|Antiguo Egipto|Revolución francesa|Guerra Fría|Biodiversidad|Ecosistema|Genética|Medicina|Neurociencia|Relatividad|Termodinámica|Tabla periódica|Océano Atlántico|Segunda Guerra Mundial|Revolución Industrial|Arte moderno|Célula|Átomo|Molécula|Gravedad|Fotosíntesis|Evolución|Demografía|Constitución|Monarquía|República|Continente|Península|Archipiélago|Cordillera|Desierto|Selva|Clima|Atmósfera|Galaxia|Estrella|Planeta|Satélite|Cometa|Asteroide|Telescopio|Microscopio|Electricidad|Magnetismo|Energía|Velocidad|Temperatura";
+                const dictionary = rawList.split('|');
+                const fallbackWords = dictionary.filter(w => normalizeText(w).charAt(letterPosition - 1) === neededChar).slice(0, 5);
                 if (fallbackWords.length > 0) {
                     finalHtml += "<h3>Véase también</h3><p>" + fallbackWords.map(w => "<a class='wiki-link' onclick=\"handleForcedClick('" + w + "')\">" + w + "</a>").join(', ') + "</p>";
                 }
@@ -221,7 +226,7 @@
 
             document.getElementById('article-container').innerHTML = finalHtml;
         }
-        
+
         function handleForcedClick(nextArticle) {
             if (targetWord.length > 0 && currentStep < targetWord.length) currentStep++;
             document.getElementById('search-input').value = "";
