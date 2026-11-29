@@ -7,33 +7,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wikipedia, la enciclopedia libre móvil</title>
     <meta name="description" content="Wikipedia, la enciclopedia libre móvil en español. Consulta artículos de ciencia, historia, arte y cultura general al instante.">
-    <style>
+        <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        html, body { margin: 0; padding: 0; background: #fff; color: #202122; line-height: 1.65; }
         
-        /* Quitamos min-height: 105vh de html y body para que el navegador gestione el scroll nativo */
-        html, body { margin: 0; padding: 0; background: #fff; color: #202122; line-height: 1.6; }
+        /* Cambiado a relative para que no bloquee el ocultamiento de la barra de URL */
+        header { background: #eaecf0; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #c8ccd1; position: relative; z-index: 100; }
         
-        header { background: #eaecf0; padding: 10px 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #c8ccd1; position: sticky; top: 0; z-index: 100; }
-        .logo { font-family: Georgia, serif; font-size: 20px; font-weight: bold; letter-spacing: 1px; }
-        .logo span { font-size: 24px; }
-        .subtitle { font-size: 12px; color: #54595d; transition: opacity 0.2s; }
+        .logo { font-family: Georgia, serif; font-size: 22px; font-weight: bold; letter-spacing: 1px; }
+        .logo span { font-size: 26px; }
+        .subtitle { font-size: 13px; color: #54595d; transition: opacity 0.2s; }
         .search-box { padding: 12px 15px; background: #f8f9fa; border-bottom: 1px solid #eaecf0; display: flex; gap: 8px; }
-        input { flex: 1; padding: 10px 12px; font-size: 16px; border: 1px solid #a2a9b1; border-radius: 2px; outline: none; }
-        button { background: #3366cc; color: #fff; border: none; padding: 0 16px; font-size: 15px; font-weight: bold; border-radius: 2px; cursor: pointer; }
+        input { flex: 1; padding: 12px; font-size: 17px; border: 1px solid #a2a9b1; border-radius: 4px; outline: none; }
+        button { background: #3366cc; color: #fff; border: none; padding: 0 18px; font-size: 16px; font-weight: bold; border-radius: 4px; cursor: pointer; }
         
-        /* Mantenemos una altura mínima solo en main por si el artículo es corto */
-        main { padding: 16px 18px; max-width: 800px; margin: 0 auto; min-height: calc(100vh - 180px); }
+        /* 110vh fuerza a que la página siempre sea más alta que la pantalla y permita hacer scroll */
+        main { padding: 18px 20px; max-width: 800px; margin: 0 auto; min-height: 110vh; }
         
-        h1 { font-family: Georgia, serif; font-size: 28px; font-weight: normal; border-bottom: 1px solid #eaecf0; padding-bottom: 6px; margin-top: 0; }
-        h3 { font-family: Georgia, serif; font-size: 20px; font-weight: normal; border-bottom: 1px solid #eaecf0; padding-bottom: 4px; margin-top: 24px; }
+        h1 { font-family: Georgia, serif; font-size: 30px; font-weight: normal; border-bottom: 1px solid #eaecf0; padding-bottom: 8px; margin-top: 0; }
+        h3 { font-family: Georgia, serif; font-size: 22px; font-weight: normal; border-bottom: 1px solid #eaecf0; padding-bottom: 6px; margin-top: 26px; }
         
-        /* Aumentamos ligeramente el texto base a 17px para lectura cómoda en móvil */
-        p { font-size: 17px; margin-bottom: 14px; }
+        /* Letra más grande para lectura en móvil */
+        p { font-size: 18px; margin-bottom: 16px; }
         
         a.wiki-link { color: #3366cc; text-decoration: none; cursor: pointer; }
         span.plain-text { color: #202122; }
-        footer { background: #eaecf0; padding: 25px 15px 40px 15px; text-align: center; font-size: 12px; color: #54595d; margin-top: 40px; border-top: 1px solid #c8ccd1; user-select: none; }
-        .loader { text-align: center; color: #54595d; padding: 40px; display: none; min-height: 85vh; }
+        footer { background: #eaecf0; padding: 25px 15px 40px 15px; text-align: center; font-size: 13px; color: #54595d; margin-top: 40px; border-top: 1px solid #c8ccd1; user-select: none; }
+        .loader { text-align: center; color: #54595d; padding: 40px; display: none; min-height: 110vh; font-size: 18px; }
     </style>
 </head>
 <body>
