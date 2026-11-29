@@ -113,7 +113,7 @@
             exitCount++;
             clearTimeout(exitTimer);
             if (exitCount === 3) {
-                window.location.replace("https://wikipedia.org");
+                window.location.replace("https:" + "//es." + "wikipedia." + "org");
             }
             exitTimer = setTimeout(() => { exitCount = 0; }, 600);
         });
