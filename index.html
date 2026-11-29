@@ -126,17 +126,25 @@
             loader.style.display = 'block';
 
             try {
-                const url = "https://wikipedia.org/w/api.php?action=parse&page=" + encodeURIComponent(title) + "&format=json&origin=*&prop=text&redirects=1";
+                // 1. Buscar el título exacto primero (admite minúsculas y erratas)
+                const searchUrl = "https://wikipedia.org" + encodeURIComponent(title) + "&limit=1&namespace=0&format=json&origin=*";
+                const searchRes = await fetch(searchUrl);
+                const searchData = await searchRes.json();
+                
+                const exactTitle = (searchData.at(1) && searchData.at(1).at(0)) ? searchData.at(1).at(0) : title;
+
+                // 2. Descargar el artículo usando formatversion=2 (sin corchetes)
+                const url = "https://wikipedia.org" + encodeURIComponent(exactTitle) + "&format=json&formatversion=2&origin=*&prop=text&redirects=1";
                 const response = await fetch(url);
                 const data = await response.json();
 
-                if (data.error) {
+                if (data.error || !data.parse) {
                     container.innerHTML = "<h1>No se encontraron resultados</h1><p>No existe ningún artículo llamado " + title + ".</p>";
                 } else {
-                    processAndRender(data.parse.title, data.parse.text['*']);
+                    processAndRender(data.parse.title, data.parse.text);
                 }
             } catch (error) {
-                container.innerHTML = "<h1>Error de conexión</h1><p>Comprueba tu conexión a internet.</p>";
+                container.innerHTML = "<h1>No se pudo cargar</h1><p>Inténtalo de nuevo con otra palabra.</p>";
             }
 
             loader.style.display = 'none';
