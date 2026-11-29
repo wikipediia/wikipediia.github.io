@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Wikipedia, la enciclopedia libre</title>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Lato, Helvetica, Arial, sans-serif; }
+        
+        html, body { 
+            margin: 0; 
+            padding: 0; 
+            background-color: #ffffff; 
+            color: #202122; 
+            line-height: 1.6; 
+            min-height: 105vh;
+            overscroll-behavior-y: none;
+        }
+        
+        /* Cabecera estilo Wikipedia Móvil */
+        header { background-color: #eaecf0; padding: 10px 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #c8ccd1; position: sticky; top: 0; z-index: 100; }
+        .logo { font-family: "Linux Libertine", Georgia, Times, serif; font-size: 20px; font-weight: bold; letter-spacing: 1px; user-select: none; }
+        .logo span { font-size: 24px; }
+        .subtitle { font-size: 12px; color: #54595d; transition: opacity 0.2s; }
+        
+        /* Buscador */
+        .search-box { padding: 12px 15px; background: #f8f9fa; border-bottom: 1px solid #eaecf0; display: flex; gap: 8px; }
+        input[type="text"] { flex: 1; padding: 10px 12px; font-size: 16px; border: 1px solid #a2a9b1; border-radius: 2px; outline: none; background: #fff; }
+        input[type="text"]:focus { border-color: #3366cc; box-shadow: inset 0 0 0 1px #3366cc; }
+        button.search-btn { background-color: #3366cc; color: white; border: none; padding: 0 16px; font-size: 15px; font-weight: bold; border-radius: 2px; cursor: pointer; }
+
+        /* Contenido del artículo */
+        main { padding: 16px 18px; max-width: 800px; margin: 0 auto; min-height: 85vh; }
+        h1 { font-family: "Linux Libertine", Georgia, Times, serif; font-size: 28px; font-weight: normal; border-bottom: 1px solid #eaecf0; padding-bottom: 6px; margin-top: 0; }
+        h3 { font-family: "Linux Libertine", Georgia, Times, serif; font-size: 20px; font-weight: normal; border-bottom: 1px solid #eaecf0; padding-bottom: 4px; margin-top: 24px; }
+        p { font-size: 16px; margin-bottom: 14px; }
+        
+        /* Enlaces forzados vs texto normal */
+        a.wiki-link { color: #3366cc; text-decoration: none; cursor: pointer; }
+        a.wiki-link:hover { text-decoration: underline; }
+        span.plain-text { color: #202122; }
+
+        /* Pie de página */
+        footer { background: #eaecf0; padding: 25px 15px 40px 15px; text-align: center; font-size: 12px; color: #54595d; margin-top: 40px; border-top: 1px solid #c8ccd1; user-select: none; }
+        .loader { text-align: center; color: #54595d; padding: 40px; display: none; min-height: 85vh; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><span>W</span>IKIPEDIA</div>
+        <div class="subtitle" id="status-indicator">Enciclopedia libre</div>
+    </header>
+
+    <div class="search-box">
+        <input type="text" id="search-input" placeholder="Buscar en Wikipedia..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button type="button" class="search-btn" id="search-btn">Buscar</button>
+    </div>
+
+    <div class="loader" id="loader">Cargando artículo...</div>
+
+    <main id="article-container">
+        <h1>Bienvenidos a Wikipedia</h1>
+        <p>La enciclopedia de contenido libre que todos pueden editar.</p>
+        <p>Utiliza el buscador superior para explorar millones de artículos sobre ciencia, historia, arte, geografía y cultura general.</p>
+        <p><strong>Artículos destacados de hoy:</strong> 
+            <a class="wiki-link" onclick="loadArticle('Inteligencia artificial')">Inteligencia artificial</a>, 
+            <a class="wiki-link" onclick="loadArticle('Sistema solar')">Sistema solar</a>, 
+            <a class="wiki-link" onclick="loadArticle('Leonardo da Vinci')">Leonardo da Vinci</a>,
+            <a class="wiki-link" onclick="loadArticle('Imperio romano')">Imperio romano</a>.
+        </p>
+    </main>
+
+    <footer id="clean-exit">
+        El texto está disponible bajo la Licencia Creative Commons Atribución-CompartirIgual 4.0.<br>
+        Wikipedia® es una marca registrada de la Fundación Wikimedia.
+    </footer>
+
+    <script>
+        // --- CONFIGURACIÓN DEL FORZAJE ---
+        let targetWord = ""; 
+        let letterPosition = 1; 
+        let currentStep = 0;
+
+        // Canal remoto opcional (debe coincidir con mando.html si usas dos teléfonos)
+        const CANAL_SECRETO = "akronym_canal_magia_987654";
+
+        // Normalizar texto (quitar tildes, espacios y pasar a mayúsculas)
+        function normalizeText(str) {
+            if (!str) return "";
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-ZÑ]/g, "");
+        }
+
+        // Ocultar barra de direcciones en navegadores móviles
+        function hideAddressBar() {
+            window.scrollTo(0, 1);
+            if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(() => window.scrollTo(0, 1), 100);
+        });
+
+        // Confirmación visual sutil para el mago (parpadeo en "Enciclopedia libre")
+        function confirmSecretArmed() {
+            const indicator = document.getElementById('status-indicator');
+            indicator.style.opacity = '0.15';
+            setTimeout(() => { indicator.style.opacity = '1'; }, 350);
+        }
+
+        // Activar clave desde el buscador (Ej: RAUL:2) o buscar artículo normal
+        function handleSearch() {
+            hideAddressBar();
+            const inputEl = document.getElementById('search-input');
+            const rawValue = inputEl.value.trim();
+            
+            if (!rawValue) return;
+
+            // Comprobar si contiene el formato secreto PALABRA:NUMERO
+            if (rawValue.includes(':')) {
+                const parts = rawValue.split(':');
+                const cleanWord = normalizeText(parts[0]);
+                
+                // Convertir símbolos accidentales de teclado móvil (como " por 2, ! por 1, etc.)
+                let rawPos = (parts[1] || "").trim()
+                    .replace('!', '1').replace('"', '2').replace('·', '3').replace('#', '3')
+                    .replace('$', '4').replace('%', '5').replace('&', '6').replace('/', '7')
+                    .replace('(', '8').replace(')', '9');
+                
+                const cleanPos = parseInt(rawPos.replace(/[^0-9]/g, ''), 10);
+
+                if (cleanWord.length > 0 && !isNaN(cleanPos) && cleanPos > 0) {
+                    targetWord = cleanWord;
+                    letterPosition = cleanPos;
+                    currentStep = 0;
+                    
+                    // Limpiar inmediatamente la barra de búsqueda
+                    inputEl.value = "";
+                    inputEl.blur();
+                    confirmSecretArmed();
+                    return;
+                }
+            }
+
+            // Si no es clave secreta, buscar normalmente en Wikipedia
+            loadArticle(rawValue);
+        }
+
+        // Eventos del botón y del teclado
+        document.getElementById('search-btn').addEventListener('click', handleSearch);
+        document.getElementById('search-input').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.keyCode === 13) {
+                e.preventDefault();
+                handleSearch();
+            }
+        });
+
+        // Escucha remota desde mando.html
+        try {
+            const eventSource = new EventSource(`https://ntfy.sh{CANAL_SECRETO}/sse`);
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                if (data.message && data.message.includes(':')) {
+                    const parts = data.message.split(':');
+                    const cleanWord = normalizeText(parts[0]);
+                    const cleanPos = parseInt(parts[1], 10);
+
+                    if (cleanWord.length > 0 && !isNaN(cleanPos) && cleanPos > 0) {
+                        targetWord = cleanWord;
+                        letterPosition = cleanPos;
+                        currentStep = 0;
+                        confirmSecretArmed();
+
+                        const currentTitle = document.querySelector('#article-container h1')?.innerText;
+                        if (currentTitle && currentTitle !== "Bienvenidos a Wikipedia") {
+                            loadArticle(currentTitle);
+                        }
+                    }
+                }
+            };
+        } catch (e) {}
+
+        // Salida limpia a Wikipedia oficial (3 toques en el pie de página)
+        let exitCount = 0;
+        let exitTimer;
+        document.getElementById('clean-exit').addEventListener('click', () => {
+            exitCount++;
+            clearTimeout(exitTimer);
+            if (exitCount === 3) {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                window.location.replace("https://wikipedia.org");
+            }
+            exitTimer = setTimeout(() => { exitCount = 0; }, 600);
+        });
+
+        // Cargar artículo desde la API oficial de Wikipedia
+        async function loadArticle(title) {
+            hideAddressBar();
+            const container = document.getElementById('article-container');
+            const loader = document.getElementById('loader');
+            
+Usa el código con precaución.
+container.style.display = 'none';
+loader.style.display = 'block';
+window.scrollTo(0, 1);
+try {
+const url = https://wikipedia.org{encodeURIComponent(title)}&format=json&origin=*&prop=text&redirects=1;
+const response = await fetch(url);
+const data = await response.json();
+if (data.error) {
+container.innerHTML = <h1>No se encontraron resultados</h1><p>No existe ningún artículo llamado "${title}".</p>;
+} else {
+const pageTitle = data.parse.title;
+const rawHtml = data.parse.text['*'];
+processAndRender(pageTitle, rawHtml);
+}
+} catch (error) {
+container.innerHTML = <h1>Error de conexión</h1><p>Comprueba tu conexión a internet.</p>;
+}
+loader.style.display = 'none';
+container.style.display = 'block';
+setTimeout(() => window.scrollTo(0, 1), 50);
+}
+// Procesar texto y filtrar enlaces según la palabra y posición configuradas
+function processAndRender(title, htmlString) {
+const parser = new DOMParser();
+const doc = parser.parseFromString(htmlString, 'text/html');
+const paragraphs = Array.from(doc.querySelectorAll('p'))
+.filter(p => p.textContent.trim().length > 45)
+.slice(0, 7);
+const isForcing = targetWord.length > 0 && currentStep < targetWord.length;
+const neededChar = isForcing ? targetWord[currentStep] : null;
+let validLinksFound = 0;
+let finalHtml = <h1>${title}</h1>;
+paragraphs.forEach(p => {
+p.querySelectorAll('sup').forEach(sup => sup.remove());
+const links = p.querySelectorAll('a');
+links.forEach(a => {
+const href = a.getAttribute('href');
+const linkText = a.textContent.trim();
+const cleanLinkWord = normalizeText(linkText);
+const isWikiArticle = href && href.startsWith('/wiki/') && !href.includes(':');
+const charAtPos = cleanLinkWord[letterPosition - 1];
+const matchesForce = neededChar && (charAtPos === neededChar);
+if (isWikiArticle && (matchesForce || !isForcing)) {
+const targetArticle = decodeURIComponent(href.replace('/wiki/', '').replace(/_/g, ' '));
+const newLink = document.createElement('a');
+newLink.className = 'wiki-link';
+newLink.textContent = linkText;
+newLink.setAttribute('onclick', handleForcedClick('${targetArticle.replace(/'/g, "\\'")}'));
+a.replaceWith(newLink);
+validLinksFound++;
+} else {
+const span = document.createElement('span');
+span.className = 'plain-text';
+span.textContent = linkText;
+a.replaceWith(span);
+}
+});
+finalHtml += <p>${p.innerHTML}</p>;
+});
+if (isForcing && validLinksFound === 0) {
+const fallbackWords = getFallbackArticles(neededChar, letterPosition);
+if (fallbackWords.length > 0) {
+finalHtml += <h3>Véase también</h3><p>;
+finalHtml += fallbackWords.map(w => <a class="wiki-link" onclick="handleForcedClick('${w}')">${w}</a>).join(', ');
+finalHtml += </p>;
+}
+}
+document.getElementById('article-container').innerHTML = finalHtml;
+}
+function handleForcedClick(nextArticle) {
+if (targetWord.length > 0 && currentStep < targetWord.length) {
+currentStep++;
+}
+document.getElementById('search-input').value = "";
+loadArticle(nextArticle);
+}
+// Diccionario ampliado de respaldo
+function getFallbackArticles(char, pos) {
+const dictionary = [
+"Astronomía", "Biología", "Cultura", "Democracia", "Economía", "Filosofía",
+"Geografía", "Historia", "Ingeniería", "Júpiter", "Kilómetro", "Literatura",
+"Matemáticas", "Naturaleza", "Océano", "Psicología", "Química", "Religión",
+"Sociología", "Tecnología", "Universo", "Volcán", "Waterloo", "Xilófono", "Yacimiento", "Zoología",
+"España", "Europa", "América", "Océano Atlántico", "Revolución Industrial", "Edad Media",
+"Renacimiento", "Segunda Guerra Mundial", "Sistema solar", "Planeta Tierra", "Arte moderno",
+"Arquitectura", "Música clásica", "Cine", "Televisión", "Internet", "Inteligencia artificial",
+"Mitología griega", "Antiguo Egipto", "Imperio romano", "Revolución francesa", "Guerra Fría",
+"Biodiversidad", "Ecosistema", "Evolución biológica", "Genética", "Medicina", "Neurociencia",
+"Física cuántica", "Relatividad", "Electromagnetismo", "Termodinámica", "Tabla periódica"
+];
+return dictionary.filter(word => {
+const clean = normalizeText(word);
+return clean[pos - 1] === char;
+}).slice(0, 4);
+}
