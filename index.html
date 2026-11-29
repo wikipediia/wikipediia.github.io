@@ -61,7 +61,14 @@
 
         function normalizeText(str) {
             if (!str) return "";
-            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-ZÑ]/g, "");
+            const clean = str.normalize("NFD").toUpperCase();
+            const valid = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+            let res = "";
+            for (let i = 0; i < clean.length; i++) {
+                const ch = clean.charAt(i);
+                if (valid.includes(ch)) res += ch;
+            }
+            return res;
         }
 
         function confirmSecretArmed() {
@@ -118,7 +125,7 @@
             exitTimer = setTimeout(() => { exitCount = 0; }, 600);
         });
         
-            async function loadArticle(title) {
+        async function loadArticle(title) {
             window.scrollTo(0, 1);
             const container = document.getElementById('article-container');
             const loader = document.getElementById('loader');
@@ -160,7 +167,7 @@
         function processAndRender(title, htmlString) {
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlString, 'text/html');
-            const paragraphs = Array.from(doc.querySelectorAll('p')).filter(p => p.textContent.trim().length > 45).slice(0, 7);
+            const paragraphs = Array.from(doc.querySelectorAll('p')).filter(p => p.textContent.trim().length > 40).slice(0, 8);
             
             const isForcing = targetWord.length > 0 && currentStep < targetWord.length;
             const neededChar = isForcing ? targetWord.charAt(currentStep) : null;
@@ -170,19 +177,21 @@
             paragraphs.forEach(p => {
                 p.querySelectorAll('sup').forEach(sup => sup.remove());
                 p.querySelectorAll('a').forEach(a => {
-                    const href = a.getAttribute('href');
+                    const href = a.getAttribute('href') || "";
+                    const rel = a.getAttribute('rel') || "";
                     const linkText = a.textContent.trim();
                     const cleanLinkWord = normalizeText(linkText);
-                    const isWikiArticle = href && (href.startsWith('/wiki/') || href.startsWith('./')) && !href.includes(':');
+
+                    const isWikiArticle = (rel.includes('WikiLink') || href.startsWith('./') || href.startsWith('/wiki/')) && !href.includes(':');
                     const charAtPos = cleanLinkWord.charAt(letterPosition - 1);
                     const matchesForce = neededChar && (charAtPos === neededChar);
 
                     if (isWikiArticle && (matchesForce || !isForcing)) {
-                        const targetArticle = decodeURIComponent(href.replace('/wiki/', '').replace('./', '').replace(/_/g, ' '));
+                        const rawTarget = a.getAttribute('title') || decodeURIComponent(href.replace('./', '').replace('/wiki/', '').replace(/_/g, ' '));
                         const newLink = document.createElement('a');
                         newLink.className = 'wiki-link';
                         newLink.textContent = linkText;
-                        newLink.setAttribute('onclick', "handleForcedClick('" + targetArticle.replace(/'/g, "\\'") + "')");
+                        newLink.setAttribute('onclick', "handleForcedClick('" + rawTarget.replace(/'/g, "\\'") + "')");
                         a.replaceWith(newLink);
                         validLinksFound++;
                     } else {
@@ -196,9 +205,15 @@
             });
 
             if (isForcing && validLinksFound === 0) {
-                const dictionary = ["Astronomía", "Biología", "Cultura", "Democracia", "Economía", "Filosofía", "Geografía", "Historia", "Ingeniería", "Júpiter", "Kilómetro", "Literatura", "Matemáticas", "Naturaleza", "Océano", "Psicología", "Química", "Religión", "Sociología", "Tecnología", "Universo", "Volcán", "Waterloo", "Xilófono", "Yacimiento", "Zoología", "España", "Europa", "América", "Sistema solar", "Planeta Tierra", "Inteligencia artificial", "Imperio romano", "Edad Media", "Renacimiento"];
+                const dictionary = [
+                    "Ajedrez", "Ojo", "Eje", "Roma", "Sol", "Poesía", "España", "Isla", "Astronomía",
+                    "Ciencia", "Lengua", "México", "Biología", "Cultura", "Democracia", "Economía",
+                    "Filosofía", "Geografía", "Historia", "Ingeniería", "Júpiter", "Literatura",
+                    "Matemáticas", "Naturaleza", "Océano", "Psicología", "Química", "Religión",
+                    "Sociología", "Tecnología", "Universo", "Volcán", "Zoología", "Europa", "América",
+                    "Sistema solar", "Planeta Tierra", "Inteligencia artificial", "Imperio romano", "Edad Media"
+                ];
                 const fallbackWords = dictionary.filter(w => normalizeText(w).charAt(letterPosition - 1) === neededChar).slice(0, 4);
-
                 if (fallbackWords.length > 0) {
                     finalHtml += "<h3>Véase también</h3><p>" + fallbackWords.map(w => "<a class='wiki-link' onclick=\"handleForcedClick('" + w + "')\">" + w + "</a>").join(', ') + "</p>";
                 }
