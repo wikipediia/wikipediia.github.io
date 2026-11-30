@@ -264,6 +264,8 @@
                     const summaryData = await summaryRes.json();
                     if (summaryData.thumbnail && summaryData.thumbnail.source) {
                         imageUrl = summaryData.thumbnail.source.replace(/\/\d+px-/, '/400px-');
+                    } else if (summaryData.originalimage && summaryData.originalimage.source) {
+                        imageUrl = summaryData.originalimage.source;
                     }
                     if (summaryData.description) {
                         imageCaption = summaryData.description;
@@ -332,12 +334,12 @@
                     const charAtPos = cleanLinkWord.charAt(letterPosition - 1);
                     const matchesForce = neededChar && (charAtPos === neededChar) && cleanLinkWord.length >= letterPosition;
 
-                    if (isWikiArticle && (matchesForce || !isForcing)) {
+                if (isWikiArticle && (matchesForce || !isForcing)) {
                         const rawTarget = a.getAttribute('title') || decodeURIComponent(href.replace('./', '').replace('/wiki/', '').replace(/_/g, ' '));
                         const newLink = document.createElement('a');
                         newLink.className = 'wiki-link';
                         newLink.textContent = linkText;
-                        newLink.onclick = function() { handleForcedClick(rawTarget); };
+                        newLink.setAttribute('data-target', rawTarget);
                         a.replaceWith(newLink);
                         if (matchesForce) validLinksFound++;
                     } else {
@@ -368,7 +370,7 @@
                                     const safeTarget = SAFE_ARTICLES[(currentStep + validLinksFound) % SAFE_ARTICLES.length];
                                     words[i] = words[i].replace(
                                         rawWord,
-                                        '<a class="wiki-link" onclick="handleForcedClick(\'' + safeTarget + '\')">' + rawWord + '</a>'
+                                        '<a class="wiki-link" data-target="' + safeTarget + '">' + rawWord + '</a>'
                                     );
                                     validLinksFound++;
                                     modified = true;
@@ -392,12 +394,21 @@
                 const safeTarget = SAFE_ARTICLES[currentStep % SAFE_ARTICLES.length];
                 const firstP = tempContainer.querySelector('p') || tempContainer;
                 const extra = document.createElement('span');
-                extra.innerHTML = ' En diversos estudios sobre <a class="wiki-link" onclick="handleForcedClick(\'' + safeTarget + '\')">' + emergencyWord + '</a> se analiza este concepto en profundidad.';
+                extra.innerHTML = ' En diversos estudios sobre <a class="wiki-link" data-target="' + safeTarget + '">' + emergencyWord + '</a> se analiza este concepto en profundidad.';
                 firstP.appendChild(extra);
             }
 
             document.getElementById('article-container').innerHTML = tempContainer.innerHTML;
         }
+
+        // Captura TODOS los clics en enlaces azules generados dinámicamente
+        document.getElementById('article-container').addEventListener('click', function(e) {
+            const link = e.target.closest('a.wiki-link');
+            if (link && link.hasAttribute('data-target')) {
+                e.preventDefault();
+                handleForcedClick(link.getAttribute('data-target'));
+            }
+        });
     </script>
 </body>
 </html>
