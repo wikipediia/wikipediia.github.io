@@ -121,41 +121,39 @@
         let letterPosition = 1; 
         let currentStep = 0;
 
-        // Artículos largos de respaldo para asegurar continuidad en pasos largos (ej. ANASTASIO)
         const SAFE_ARTICLES = [
             "Historia universal", "Ciencia", "Filosofía", "Geografía", 
             "Literatura", "Astronomía", "Biología", "Tecnología", "Música"
         ];
 
-        // Diccionario de palabras reales por letra para el Plan de Emergencia
         const EMERGENCY_WORDS = {
-            'A': ['artefacto', 'astronauta', 'arquitectura', 'aprendizaje', 'almacenamiento'],
-            'B': ['biblioteca', 'biodiversidad', 'biografía', 'barómetro', 'botánica'],
-            'C': ['civilización', 'conocimiento', 'constelación', 'cartografía', 'cronología'],
-            'D': ['descubrimiento', 'desarrollo', 'documentación', 'democracia', 'dinámica'],
-            'E': ['enciclopedia', 'exploración', 'estructura', 'ecosistema', 'evolución'],
-            'F': ['fenómeno', 'filosofía', 'fundamento', 'fotografía', 'fisiología'],
-            'G': ['geografía', 'generación', 'gravitación', 'geología', 'gobernanza'],
-            'H': ['humanidad', 'herramienta', 'historiografía', 'hemisferio', 'hidrología'],
-            'I': ['investigación', 'innovación', 'infraestructura', 'información', 'identidad'],
-            'J': ['jurisprudencia', 'jerarquía', 'justificación', 'juventud', 'jornada'],
-            'K': ['kilómetro', 'kilovatio', 'kinesiología', 'kriptón', 'karma'],
-            'L': ['literatura', 'legislación', 'laboratorio', 'lingüística', 'longitud'],
-            'M': ['metodología', 'movimiento', 'monumento', 'matemáticas', 'magnetismo'],
-            'N': ['naturaleza', 'navegación', 'nomenclatura', 'neurociencia', 'narrativa'],
-            'Ñ': ['ñandú', 'añoranza', 'enseñanza', 'montaña', 'compañía'],
-            'O': ['observación', 'organización', 'orientación', 'oceanografía', 'origen'],
-            'P': ['pensamiento', 'patrimonio', 'perspectiva', 'población', 'planeta'],
-            'Q': ['química', 'quirófano', 'quebrada', 'quinto', 'quasar'],
-            'R': ['revolución', 'renacimiento', 'referencia', 'relatividad', 'registro'],
-            'S': ['sociedad', 'significado', 'superficie', 'simbología', 'sistema'],
-            'T': ['tecnología', 'territorio', 'trayectoria', 'transformación', 'teoría'],
-            'U': ['universidad', 'universo', 'urbanismo', 'utilidad', 'ubicación'],
-            'V': ['velocidad', 'vegetación', 'variabilidad', 'vanguardia', 'volumen'],
-            'W': ['waterpolo', 'wolframio', 'western', 'web', 'watt'],
-            'X': ['xilografía', 'xenón', 'xilema', 'exposición', 'contexto'],
-            'Y': ['yacimiento', 'yuxtaposición', 'yodo', 'yunque', 'yegua'],
-            'Z': ['zoología', 'zonificación', 'zodiaco', 'zapatería', 'zafiro']
+            'A': ['artefacto', 'astronauta', 'arquitectura', 'aprendizaje'],
+            'B': ['biblioteca', 'biodiversidad', 'biografía', 'botánica'],
+            'C': ['civilización', 'conocimiento', 'constelación', 'cartografía'],
+            'D': ['descubrimiento', 'desarrollo', 'documentación', 'democracia'],
+            'E': ['enciclopedia', 'exploración', 'estructura', 'ecosistema'],
+            'F': ['fenómeno', 'filosofía', 'fundamento', 'fotografía'],
+            'G': ['geografía', 'generación', 'gravitación', 'geología'],
+            'H': ['humanidad', 'herramienta', 'historiografía', 'hemisferio'],
+            'I': ['investigación', 'innovación', 'infraestructura', 'información'],
+            'J': ['jurisprudencia', 'jerarquía', 'justificación', 'juventud'],
+            'K': ['kilómetro', 'kilovatio', 'kinesiología', 'kriptón'],
+            'L': ['literatura', 'legislación', 'laboratorio', 'lingüística'],
+            'M': ['metodología', 'movimiento', 'monumento', 'matemáticas'],
+            'N': ['naturaleza', 'navegación', 'nomenclatura', 'neurociencia'],
+            'Ñ': ['ñandú', 'añoranza', 'enseñanza', 'montaña'],
+            'O': ['observación', 'organización', 'orientación', 'oceanografía'],
+            'P': ['pensamiento', 'patrimonio', 'perspectiva', 'población'],
+            'Q': ['química', 'quirófano', 'quebrada', 'quasar'],
+            'R': ['revolución', 'renacimiento', 'referencia', 'relatividad'],
+            'S': ['sociedad', 'significado', 'superficie', 'simbología'],
+            'T': ['tecnología', 'territorio', 'trayectoria', 'transformación'],
+            'U': ['universidad', 'universo', 'urbanismo', 'utilidad'],
+            'V': ['velocidad', 'vegetación', 'variabilidad', 'vanguardia'],
+            'W': ['waterpolo', 'wolframio', 'western', 'watt'],
+            'X': ['xilografía', 'xenón', 'xilema', 'exposición'],
+            'Y': ['yacimiento', 'yuxtaposición', 'yodo', 'yunque'],
+            'Z': ['zoología', 'zonificación', 'zodiaco', 'zafiro']
         };
 
         function normalizeText(str) {
@@ -183,147 +181,157 @@
             if (!rawValue) return;
 
             if (rawValue.includes(':')) {
-Usa el código con precaución.
-const idx = rawValue.indexOf(':');
-const cleanWord = normalizeText(rawValue.slice(0, idx));
-let rawPos = rawValue.slice(idx + 1).trim()
-.replace('!', '1').replace('"', '2').replace('·', '3').replace('#', '3')
-.replace('$', '4').replace('%', '5').replace('&', '6').replace('/', '7')
-.replace('(', '8').replace(')', '9');
-const cleanPos = parseInt(rawPos.replace(/\D/g, ''), 10);
-if (cleanWord.length > 0 && cleanPos > 0) {
-targetWord = cleanWord;
-letterPosition = cleanPos;
-currentStep = 0;
-inputEl.value = "";
-inputEl.blur();
-confirmSecretArmed();
-return;
-}
-}
-loadArticle(rawValue);
-}
-document.getElementById('search-btn').addEventListener('click', handleSearch);
-document.getElementById('search-input').addEventListener('keydown', function (e) {
-if (e.key === 'Enter') {
-e.preventDefault();
-handleSearch();
-}
-});
-let exitCount = 0;
-let exitTimer;
-document.getElementById('clean-exit').addEventListener('click', () => {
-exitCount++;
-clearTimeout(exitTimer);
-if (exitCount === 3) {
-window.location.replace("https:" + "//es." + "wikipedia." + "org");
-}
-exitTimer = setTimeout(() => { exitCount = 0; }, 600);
-});
-function handleForcedClick(articleTitle) {
-currentStep++;
-loadArticle(articleTitle);
-}
-async function loadArticle(title) {
-window.scrollTo(0, 1);
-const container = document.getElementById('article-container');
-const loader = document.getElementById('loader');
-container.style.display = 'none';
-loader.style.display = 'block';
-const base = "https:" + "//es." + "wikipedia." + "org";
-const endpointSearch = "/w/rest.php/v1/search/title?q=";
-const endpointHtml = "/api/rest_v1/page/html/";
-const endpointSummary = "/api/rest_v1/page/summary/";
-try {
-// 1. Buscar título exacto
-const searchUrl = base + endpointSearch + encodeURIComponent(title) + "&limit=1";
-const searchRes = await fetch(searchUrl);
-const searchData = await searchRes.json();
-let pageObj = searchData.pages && searchData.pages.at(0);
-// Si la palabra clicada no tiene artículo propio, cargamos uno largo de respaldo para no romper la cadena
-if (!pageObj) {
-const fallbackTitle = SAFE_ARTICLES[currentStep % SAFE_ARTICLES.length];
-const fbRes = await fetch(base + endpointSearch + encodeURIComponent(fallbackTitle) + "&limit=1");
-const fbData = await fbRes.json();
-pageObj = fbData.pages && fbData.pages.at(0);
-}
-// 2. Obtener HTML del artículo y resumen (para extraer la foto principal) en paralelo
-const [htmlRes, summaryRes] = await Promise.all([
-fetch(base + endpointHtml + encodeURIComponent(pageObj.key)),
-fetch(base + endpointSummary + encodeURIComponent(pageObj.key)).catch(() => null)
-]);
-const htmlText = await htmlRes.text();
-let imageUrl = null;
-let imageCaption = pageObj.title;
-if (summaryRes && summaryRes.ok) {
-const summaryData = await summaryRes.json();
-if (summaryData.thumbnail && summaryData.thumbnail.source) {
-// Mejorar resolución de la miniatura si es posible
-imageUrl = summaryData.thumbnail.source.replace(//\d+px-/, '/400px-');
-}
-if (summaryData.description) {
-imageCaption = summaryData.description;
-}
-}
-processAndRender(pageObj.title, htmlText, imageUrl, imageCaption);
-} catch (error) {
-container.innerHTML = "Error" + error.message + "";
-}
-loader.style.display = 'none';
-container.style.display = 'block';
-}
-// Construye una palabra válida garantizada con la letra exacta en la posición exacta
-function buildGuaranteedWord(neededChar, pos) {
-if (pos === 1 && EMERGENCY_WORDS[neededChar]) {
-const list = EMERGENCY_WORDS[neededChar];
-return list[Math.floor(Math.random() * list.length)];
-}
-// Prefijos naturales para colocar la letra en cualquier posición (2, 3, 4, 5...)
-const fillers = ["inter", "sobre", "contra", "extra", "multi", "super", "trans", "macro", "micro", "proto"];
-const baseFiller = fillers.join("");
-const prefix = baseFiller.slice(0, pos - 1);
-const suffixes = ["ción", "miento", "logía", "grafía", "tivo", "dor", "mente"];
-const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
-return (prefix + neededChar.toLowerCase() + suffix);
-}
-function processAndRender(title, htmlString, imageUrl, imageCaption) {
-const parser = new DOMParser();
-const doc = parser.parseFromString(htmlString, 'text/html');
-const blocks = Array.from(doc.querySelectorAll('p, h2, h3'))
-.filter(el => el.textContent.trim().length > 25 && !el.closest('.infobox, .navbox, .reflist'))
-.slice(0, 35);
-const isForcing = targetWord.length > 0 && currentStep < targetWord.length;
-const neededChar = isForcing ? targetWord.charAt(currentStep) : null;
-let validLinksFound = 0;
-const tempContainer = document.createElement('div');
-tempContainer.innerHTML = "" + title + "";
-// Insertar foto principal si el artículo tiene una
-if (imageUrl) {
-const imgBox = document.createElement('div');
-imgBox.className = 'wiki-infobox-img';
-imgBox.innerHTML = <img src="${imageUrl}" alt="${title}" loading="lazy"><div class="wiki-infobox-caption">${imageCaption}</div>;
-tempContainer.appendChild(imgBox);
-}
-blocks.forEach(el => {
-const tag = el.tagName.toLowerCase();
-if (tag === 'h2' || tag === 'h3') {
-const secTitle = el.textContent.replace(/\(editar\)/gi, '').trim();
-if (secTitle && secTitle !== "Referencias" && secTitle !== "Enlaces externos") {
-const h3 = document.createElement('h3');
-h3.textContent = secTitle;
-tempContainer.appendChild(h3);
-}
-return;
-}
-el.querySelectorAll('sup, .IPA, .reference').forEach(rem => rem.remove());
-el.querySelectorAll('a').forEach(a => {
-const href = a.getAttribute('href') || "";
-const rel = a.getAttribute('rel') || "";
-const linkText = a.textContent.trim();
-const cleanLinkWord = normalizeText(linkText);
-const isWikiArticle = (rel.includes('WikiLink') || href.startsWith('./') || href.startsWith('/wiki/')) && !href.includes(':');
-const charAtPos = cleanLinkWord.charAt(letterPosition - 1);
-const matchesForce = neededChar && (charAtPos === neededChar) && cleanLinkWord.length >= letterPosition;
+                const idx = rawValue.indexOf(':');
+                const cleanWord = normalizeText(rawValue.slice(0, idx));
+                let rawPos = rawValue.slice(idx + 1).trim()
+                    .replace('!', '1').replace('"', '2').replace('·', '3').replace('#', '3')
+                    .replace('$', '4').replace('%', '5').replace('&', '6').replace('/', '7')
+                    .replace('(', '8').replace(')', '9');
+                
+                const cleanPos = parseInt(rawPos.replace(/\D/g, ''), 10);
+
+                if (cleanWord.length > 0 && cleanPos > 0) {
+                    targetWord = cleanWord;
+                    letterPosition = cleanPos;
+                    currentStep = 0;
+                    inputEl.value = "";
+                    inputEl.blur();
+                    confirmSecretArmed();
+                    return;
+                }
+            }
+            loadArticle(rawValue);
+        }
+
+        document.getElementById('search-btn').addEventListener('click', handleSearch);
+        document.getElementById('search-input').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSearch();
+            }
+        });
+
+        let exitCount = 0;
+        let exitTimer;
+        document.getElementById('clean-exit').addEventListener('click', () => {
+            exitCount++;
+            clearTimeout(exitTimer);
+            if (exitCount === 3) {
+                window.location.replace("https:" + "//es." + "wikipedia." + "org");
+            }
+            exitTimer = setTimeout(() => { exitCount = 0; }, 600);
+        });
+
+        function handleForcedClick(articleTitle) {
+            currentStep++;
+            loadArticle(articleTitle);
+        }
+        
+        async function loadArticle(title) {
+            window.scrollTo(0, 1);
+            const container = document.getElementById('article-container');
+            const loader = document.getElementById('loader');
+            container.style.display = 'none';
+            loader.style.display = 'block';
+
+            const base = "https:" + "//es." + "wikipedia." + "org";
+            const endpointSearch = "/w/rest.php/v1/search/title?q=";
+            const endpointHtml = "/api/rest_v1/page/html/";
+            const endpointSummary = "/api/rest_v1/page/summary/";
+
+            try {
+                const searchRes = await fetch(base + endpointSearch + encodeURIComponent(title) + "&limit=1");
+                const searchData = await searchRes.json();
+                let pageObj = searchData.pages && searchData.pages[0];
+                
+                if (!pageObj) {
+                    const fallbackTitle = SAFE_ARTICLES[currentStep % SAFE_ARTICLES.length];
+                    const fbRes = await fetch(base + endpointSearch + encodeURIComponent(fallbackTitle) + "&limit=1");
+                    const fbData = await fbRes.json();
+                    pageObj = fbData.pages && fbData.pages[0];
+                }
+
+                const [htmlRes, summaryRes] = await Promise.all([
+                    fetch(base + endpointHtml + encodeURIComponent(pageObj.key)),
+                    fetch(base + endpointSummary + encodeURIComponent(pageObj.key)).catch(() => null)
+                ]);
+
+                const htmlText = await htmlRes.text();
+                let imageUrl = null;
+                let imageCaption = pageObj.title;
+
+                if (summaryRes && summaryRes.ok) {
+                    const summaryData = await summaryRes.json();
+                    if (summaryData.thumbnail && summaryData.thumbnail.source) {
+                        imageUrl = summaryData.thumbnail.source.replace(/\/\d+px-/, '/400px-');
+                    }
+                    if (summaryData.description) {
+                        imageCaption = summaryData.description;
+                    }
+                }
+
+                processAndRender(pageObj.title, htmlText, imageUrl, imageCaption);
+            } catch (error) {
+                container.innerHTML = "<h1>Error</h1><p>" + error.message + "</p>";
+            }
+
+            loader.style.display = 'none';
+            container.style.display = 'block';
+        }
+
+        function buildGuaranteedWord(neededChar, pos) {
+            if (pos === 1 && EMERGENCY_WORDS[neededChar]) {
+                const list = EMERGENCY_WORDS[neededChar];
+                return list[Math.floor(Math.random() * list.length)];
+            }
+            const prefix = "intersobrecontraextramulti".slice(0, pos - 1);
+            return prefix + neededChar.toLowerCase() + "ción";
+        }
+
+        function processAndRender(title, htmlString, imageUrl, imageCaption) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlString, 'text/html');
+            const blocks = Array.from(doc.querySelectorAll('p, h2, h3'))
+                .filter(el => el.textContent.trim().length > 25 && !el.closest('.infobox, .navbox, .reflist'))
+                .slice(0, 35);
+            
+            const isForcing = targetWord.length > 0 && currentStep < targetWord.length;
+            const neededChar = isForcing ? targetWord.charAt(currentStep) : null;
+            let validLinksFound = 0;
+
+            const tempContainer = document.createElement('div');
+            tempContainer.innerHTML = "<h1>" + title + "</h1>";
+
+            if (imageUrl) {
+                const imgBox = document.createElement('div');
+                imgBox.className = 'wiki-infobox-img';
+                imgBox.innerHTML = `<img src="${imageUrl}" alt="${title}" loading="lazy"><div class="wiki-infobox-caption">${imageCaption}</div>`;
+                tempContainer.appendChild(imgBox);
+            }
+
+            blocks.forEach(el => {
+                const tag = el.tagName.toLowerCase();
+                if (tag === 'h2' || tag === 'h3') {
+                    const secTitle = el.textContent.replace(/\[editar\]/gi, '').trim();
+                    if (secTitle && secTitle !== "Referencias" && secTitle !== "Enlaces externos") {
+                        const h3 = document.createElement('h3');
+                        h3.textContent = secTitle;
+                        tempContainer.appendChild(h3);
+                    }
+                    return;
+                }
+
+                el.querySelectorAll('sup, .IPA, .reference').forEach(rem => rem.remove());
+                el.querySelectorAll('a').forEach(a => {
+                    const href = a.getAttribute('href') || "";
+                    const rel = a.getAttribute('rel') || "";
+                    const linkText = a.textContent.trim();
+                    const cleanLinkWord = normalizeText(linkText);
+
+                const isWikiArticle = (rel.includes('WikiLink') || href.startsWith('./') || href.startsWith('/wiki/')) && !href.includes(':');
+                const charAtPos = cleanLinkWord.charAt(letterPosition - 1);
+                const matchesForce = neededChar && (charAtPos === neededChar) && cleanLinkWord.length >= letterPosition;
+
 if (isWikiArticle && (matchesForce || !isForcing)) {
 const rawTarget = a.getAttribute('title') || decodeURIComponent(href.replace('./', '').replace('/wiki/', '').replace(/_/g, ' '));
 const newLink = document.createElement('a');
@@ -343,11 +351,9 @@ const p = document.createElement('p');
 p.innerHTML = el.innerHTML;
 tempContainer.appendChild(p);
 });
-// PLAN B: Si hay menos de 2 enlaces naturales válidos, convertir palabras normales del texto en enlaces azules
 if (isForcing && validLinksFound < 2) {
 const paragraphs = tempContainer.querySelectorAll('p');
 for (let p of paragraphs) {
-// Evitamos tocar nodos que ya tengan enlaces
 const childNodes = Array.from(p.childNodes);
 for (let node of childNodes) {
 if (node.nodeType === Node.TEXT_NODE) {
@@ -378,7 +384,6 @@ if (validLinksFound >= 3) break;
 if (validLinksFound >= 3) break;
 }
 }
-// PLAN DE EMERGENCIA (PLAN C): Garantía absoluta 100% si sigue sin haber ninguna palabra válida
 if (isForcing && validLinksFound === 0) {
 const emergencyWord = buildGuaranteedWord(neededChar, letterPosition);
 const safeTarget = SAFE_ARTICLES[currentStep % SAFE_ARTICLES.length];
@@ -389,6 +394,6 @@ firstP.appendChild(extra);
 }
 document.getElementById('article-container').innerHTML = tempContainer.innerHTML;
 }
-    </script>
+</script>
 </body>
 </html>
