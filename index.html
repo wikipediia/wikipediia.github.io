@@ -3,35 +3,75 @@
 <head>
     <meta name="google-site-verification" content="hj30zjv2LvMg2I0TN-o-V_ubzhn0dQEYvRBTedLzzMQ" />
     <meta charset="UTF-8">
-    <!-- ESTA ETIQUETA ES LA CLAVE PARA EL TAMAÑO EN MÓVIL -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Wikipedia, la enciclopedia libre móvil</title>
     <meta name="description" content="Wikipedia, la enciclopedia libre móvil en español. Consulta artículos de ciencia, historia, arte y cultura general al instante.">
-        <style>
+    <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         html, body { margin: 0; padding: 0; background: #fff; color: #202122; line-height: 1.65; }
         
-        /* Cambiado a relative para que no bloquee el ocultamiento de la barra de URL */
         header { background: #eaecf0; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #c8ccd1; position: relative; z-index: 100; }
-        
         .logo { font-family: Georgia, serif; font-size: 22px; font-weight: bold; letter-spacing: 1px; }
         .logo span { font-size: 26px; }
         .subtitle { font-size: 13px; color: #54595d; transition: opacity 0.2s; }
+        
         .search-box { padding: 12px 15px; background: #f8f9fa; border-bottom: 1px solid #eaecf0; display: flex; gap: 8px; }
         input { flex: 1; padding: 12px; font-size: 17px; border: 1px solid #a2a9b1; border-radius: 4px; outline: none; }
         button { background: #3366cc; color: #fff; border: none; padding: 0 18px; font-size: 16px; font-weight: bold; border-radius: 4px; cursor: pointer; }
         
-        /* 110vh fuerza a que la página siempre sea más alta que la pantalla y permita hacer scroll */
         main { padding: 18px 20px; max-width: 800px; margin: 0 auto; min-height: 1200px; }
-
         h1 { font-family: Georgia, serif; font-size: 30px; font-weight: normal; border-bottom: 1px solid #eaecf0; padding-bottom: 8px; margin-top: 0; }
-        h3 { font-family: Georgia, serif; font-size: 22px; font-weight: normal; border-bottom: 1px solid #eaecf0; padding-bottom: 6px; margin-top: 26px; }
-        
-        /* Letra más grande para lectura en móvil */
+        h3 { font-family: Georgia, serif; font-size: 22px; font-weight: normal; border-bottom: 1px solid #eaecf0; padding-bottom: 6px; margin-top: 26px; clear: both; }
         p { font-size: 18px; margin-bottom: 16px; }
         
         a.wiki-link { color: #3366cc; text-decoration: none; cursor: pointer; }
         span.plain-text { color: #202122; }
+        
+        /* Estilo para la imagen principal tipo Wikipedia */
+        .wiki-infobox-img {
+            float: right;
+            width: 44%;
+            max-width: 240px;
+            margin: 4px 0 14px 16px;
+            padding: 6px;
+            background: #f8f9fa;
+            border: 1px solid #c8ccd1;
+            border-radius: 2px;
+            text-align: center;
+        }
+        .wiki-infobox-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 1px;
+        }
+        .wiki-infobox-caption {
+            font-size: 12px;
+            color: #54595d;
+            margin-top: 6px;
+            line-height: 1.35;
+        }
+
+        /* Lista de artículos destacados en portada */
+        .featured-list {
+            list-style: none;
+            padding: 0;
+            margin: 14px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
+        }
+        .featured-list li {
+            background: #f8f9fa;
+            border: 1px solid #eaecf0;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
         footer { background: #eaecf0; padding: 25px 15px 40px 15px; text-align: center; font-size: 13px; color: #54595d; margin-top: 40px; border-top: 1px solid #c8ccd1; user-select: none; }
         .loader { text-align: center; color: #54595d; padding: 40px; display: none; font-size: 18px; }
     </style>
@@ -54,11 +94,21 @@
         <h1>Bienvenidos a Wikipedia</h1>
         <p>La enciclopedia libre móvil en español de contenido libre que todos pueden editar.</p>
         <p>Utiliza el buscador superior para explorar millones de artículos sobre ciencia, historia, arte, geografía y cultura general.</p>
-        <p><strong>Artículos destacados de hoy:</strong> 
-            <a class="wiki-link" onclick="loadArticle('Inteligencia artificial')">Inteligencia artificial</a>, 
-            <a class="wiki-link" onclick="loadArticle('Sistema solar')">Sistema solar</a>, 
-            <a class="wiki-link" onclick="loadArticle('Leonardo da Vinci')">Leonardo da Vinci</a>
-        </p>
+        <h3>Artículos destacados de hoy</h3>
+        <ul class="featured-list">
+            <li><a class="wiki-link" onclick="loadArticle('Inteligencia artificial')">Inteligencia artificial</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Sistema solar')">Sistema solar</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Leonardo da Vinci')">Leonardo da Vinci</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Segunda Guerra Mundial')">Segunda Guerra Mundial</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Agujero negro')">Agujero negro</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Antiguo Egipto')">Antiguo Egipto</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Imperio romano')">Imperio romano</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Albert Einstein')">Albert Einstein</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Selva amazónica')">Selva amazónica</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Evolución biológica')">Evolución biológica</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Cinematografía')">Cinematografía</a></li>
+            <li><a class="wiki-link" onclick="loadArticle('Océano Pacífico')">Océano Pacífico</a></li>
+        </ul>
     </main>
 
     <footer id="clean-exit">
@@ -70,6 +120,43 @@
         let targetWord = ""; 
         let letterPosition = 1; 
         let currentStep = 0;
+
+        // Artículos largos de respaldo para asegurar continuidad en pasos largos (ej. ANASTASIO)
+        const SAFE_ARTICLES = [
+            "Historia universal", "Ciencia", "Filosofía", "Geografía", 
+            "Literatura", "Astronomía", "Biología", "Tecnología", "Música"
+        ];
+
+        // Diccionario de palabras reales por letra para el Plan de Emergencia
+        const EMERGENCY_WORDS = {
+            'A': ['artefacto', 'astronauta', 'arquitectura', 'aprendizaje', 'almacenamiento'],
+            'B': ['biblioteca', 'biodiversidad', 'biografía', 'barómetro', 'botánica'],
+            'C': ['civilización', 'conocimiento', 'constelación', 'cartografía', 'cronología'],
+            'D': ['descubrimiento', 'desarrollo', 'documentación', 'democracia', 'dinámica'],
+            'E': ['enciclopedia', 'exploración', 'estructura', 'ecosistema', 'evolución'],
+            'F': ['fenómeno', 'filosofía', 'fundamento', 'fotografía', 'fisiología'],
+            'G': ['geografía', 'generación', 'gravitación', 'geología', 'gobernanza'],
+            'H': ['humanidad', 'herramienta', 'historiografía', 'hemisferio', 'hidrología'],
+            'I': ['investigación', 'innovación', 'infraestructura', 'información', 'identidad'],
+            'J': ['jurisprudencia', 'jerarquía', 'justificación', 'juventud', 'jornada'],
+            'K': ['kilómetro', 'kilovatio', 'kinesiología', 'kriptón', 'karma'],
+            'L': ['literatura', 'legislación', 'laboratorio', 'lingüística', 'longitud'],
+            'M': ['metodología', 'movimiento', 'monumento', 'matemáticas', 'magnetismo'],
+            'N': ['naturaleza', 'navegación', 'nomenclatura', 'neurociencia', 'narrativa'],
+            'Ñ': ['ñandú', 'añoranza', 'enseñanza', 'montaña', 'compañía'],
+            'O': ['observación', 'organización', 'orientación', 'oceanografía', 'origen'],
+            'P': ['pensamiento', 'patrimonio', 'perspectiva', 'población', 'planeta'],
+            'Q': ['química', 'quirófano', 'quebrada', 'quinto', 'quasar'],
+            'R': ['revolución', 'renacimiento', 'referencia', 'relatividad', 'registro'],
+            'S': ['sociedad', 'significado', 'superficie', 'simbología', 'sistema'],
+            'T': ['tecnología', 'territorio', 'trayectoria', 'transformación', 'teoría'],
+            'U': ['universidad', 'universo', 'urbanismo', 'utilidad', 'ubicación'],
+            'V': ['velocidad', 'vegetación', 'variabilidad', 'vanguardia', 'volumen'],
+            'W': ['waterpolo', 'wolframio', 'western', 'web', 'watt'],
+            'X': ['xilografía', 'xenón', 'xilema', 'exposición', 'contexto'],
+            'Y': ['yacimiento', 'yuxtaposición', 'yodo', 'yunque', 'yegua'],
+            'Z': ['zoología', 'zonificación', 'zodiaco', 'zapatería', 'zafiro']
+        };
 
         function normalizeText(str) {
             if (!str) return "";
@@ -96,154 +183,212 @@
             if (!rawValue) return;
 
             if (rawValue.includes(':')) {
-                const idx = rawValue.indexOf(':');
-                const cleanWord = normalizeText(rawValue.slice(0, idx));
-                let rawPos = rawValue.slice(idx + 1).trim()
-                    .replace('!', '1').replace('"', '2').replace('·', '3').replace('#', '3')
-                    .replace('$', '4').replace('%', '5').replace('&', '6').replace('/', '7')
-                    .replace('(', '8').replace(')', '9');
-                
-                const cleanPos = parseInt(rawPos.replace(/\D/g, ''), 10);
-
-                if (cleanWord.length > 0 && cleanPos > 0) {
-                    targetWord = cleanWord;
-                    letterPosition = cleanPos;
-                    currentStep = 0;
-                    inputEl.value = "";
-                    inputEl.blur();
-                    confirmSecretArmed();
-                    return;
-                }
-            }
-            loadArticle(rawValue);
-        }
-
-        document.getElementById('search-btn').addEventListener('click', handleSearch);
-        document.getElementById('search-input').addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                handleSearch();
-            }
-        });
-
-        let exitCount = 0;
-        let exitTimer;
-        document.getElementById('clean-exit').addEventListener('click', () => {
-            exitCount++;
-            clearTimeout(exitTimer);
-            if (exitCount === 3) {
-                window.location.replace("https:" + "//es." + "wikipedia." + "org");
-            }
-            exitTimer = setTimeout(() => { exitCount = 0; }, 600);
-        });
-        
-        async function loadArticle(title) {
-            window.scrollTo(0, 1);
-            const container = document.getElementById('article-container');
-            const loader = document.getElementById('loader');
-            container.style.display = 'none';
-            loader.style.display = 'block';
-
-            const base = "https:" + "//es." + "wikipedia." + "org";
-            const endpointSearch = "/w/rest.php/v1/search/title?q=";
-            const endpointHtml = "/api/rest_v1/page/html/";
-
-            try {
-                // 1. Buscar título exacto
-                const searchUrl = base + endpointSearch + encodeURIComponent(title) + "&limit=1";
-                const searchRes = await fetch(searchUrl);
-                const searchData = await searchRes.json();
-                
-                const pageObj = searchData.pages && searchData.pages.at(0);
-                if (!pageObj) {
-                    container.innerHTML = "<h1>No se encontraron resultados</h1><p>No existe ningún artículo llamado " + title + ".</p>";
-                    loader.style.display = 'none';
-                    container.style.display = 'block';
-                    return;
-                }
-
-                // 2. Obtener contenido del artículo
-                const htmlUrl = base + endpointHtml + encodeURIComponent(pageObj.key);
-                const htmlRes = await fetch(htmlUrl);
-                const htmlText = await htmlRes.text();
-
-                processAndRender(pageObj.title, htmlText);
-            } catch (error) {
-                container.innerHTML = "<h1>Error</h1><p>" + error.message + "</p>";
-            }
-
-            loader.style.display = 'none';
-            container.style.display = 'block';
-        }
-
-        function processAndRender(title, htmlString) {
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(htmlString, 'text/html');
-            const blocks = Array.from(doc.querySelectorAll('p, h2, h3'))
-                .filter(el => el.textContent.trim().length > 25 && !el.closest('.infobox, .navbox, .reflist'))
-                .slice(0, 30);
-            
-            const isForcing = targetWord.length > 0 && currentStep < targetWord.length;
-            const neededChar = isForcing ? targetWord.charAt(currentStep) : null;
-            let validLinksFound = 0;
-            let finalHtml = "<h1>" + title + "</h1>";
-
-            blocks.forEach(el => {
-                const tag = el.tagName.toLowerCase();
-                if (tag === 'h2' || tag === 'h3') {
-                    const secTitle = el.textContent.replace(/\[editar\]/gi, '').trim();
-                    if (secTitle && secTitle !== "Referencias" && secTitle !== "Enlaces externos") {
-                        finalHtml += "<h3>" + secTitle + "</h3>";
-                    }
-                    return;
-                }
-
-                el.querySelectorAll('sup, .IPA, .reference').forEach(rem => rem.remove());
-                el.querySelectorAll('a').forEach(a => {
-                    const href = a.getAttribute('href') || "";
-                    const rel = a.getAttribute('rel') || "";
-                    const linkText = a.textContent.trim();
-                    const cleanLinkWord = normalizeText(linkText);
-
-                    const isWikiArticle = (rel.includes('WikiLink') || href.startsWith('./') || href.startsWith('/wiki/')) && !href.includes(':');
-                    const charAtPos = cleanLinkWord.charAt(letterPosition - 1);
-                    const matchesForce = neededChar && (charAtPos === neededChar) && cleanLinkWord.length >= 2;
-
-                    if (isWikiArticle && (matchesForce || !isForcing)) {
-                        const rawTarget = a.getAttribute('title') || decodeURIComponent(href.replace('./', '').replace('/wiki/', '').replace(/_/g, ' '));
-                        const newLink = document.createElement('a');
-                        newLink.className = 'wiki-link';
-                        newLink.textContent = linkText;
-                        newLink.setAttribute('onclick', "handleForcedClick('" + rawTarget.replace(/'/g, "\\'") + "')");
-                        a.replaceWith(newLink);
-                        validLinksFound++;
-                    } else {
-                        const span = document.createElement('span');
-                        span.className = 'plain-text';
-                        span.textContent = linkText;
-                        a.replaceWith(span);
-                    }
-                });
-                finalHtml += "<p>" + el.innerHTML + "</p>";
-            });
-
-            if (isForcing && validLinksFound === 0) {
-                const rawList = "Ajedrez|Ojo|Eje|Roma|Sol|Poesía|España|Isla|Astronomía|Ciencia|Lengua|México|Biología|Cultura|Democracia|Economía|Filosofía|Geografía|Historia|Ingeniería|Júpiter|Kilómetro|Literatura|Matemáticas|Naturaleza|Océano|Psicología|Química|Religión|Sociología|Tecnología|Universo|Volcán|Waterloo|Xilófono|Yacimiento|Zoología|Europa|América|África|Asia|Oceanía|Sistema solar|Planeta Tierra|Inteligencia artificial|Imperio romano|Edad Media|Renacimiento|Arquitectura|Música clásica|Cine|Televisión|Internet|Mitología griega|Antiguo Egipto|Revolución francesa|Guerra Fría|Biodiversidad|Ecosistema|Genética|Medicina|Neurociencia|Relatividad|Termodinámica|Tabla periódica|Océano Atlántico|Segunda Guerra Mundial|Revolución Industrial|Arte moderno|Célula|Átomo|Molécula|Gravedad|Fotosíntesis|Evolución|Demografía|Constitución|Monarquía|República|Continente|Península|Archipiélago|Cordillera|Desierto|Selva|Clima|Atmósfera|Galaxia|Estrella|Planeta|Satélite|Cometa|Asteroide|Telescopio|Microscopio|Electricidad|Magnetismo|Energía|Velocidad|Temperatura";
-                const dictionary = rawList.split('|');
-                const fallbackWords = dictionary.filter(w => normalizeText(w).charAt(letterPosition - 1) === neededChar).slice(0, 5);
-                if (fallbackWords.length > 0) {
-                    finalHtml += "<h3>Véase también</h3><p>" + fallbackWords.map(w => "<a class='wiki-link' onclick=\"handleForcedClick('" + w + "')\">" + w + "</a>").join(', ') + "</p>";
-                }
-            }
-
-            document.getElementById('article-container').innerHTML = finalHtml;
-        }
-
-        function handleForcedClick(nextArticle) {
-            if (targetWord.length > 0 && currentStep < targetWord.length) currentStep++;
-            document.getElementById('search-input').value = "";
-            loadArticle(nextArticle);
-        }
+Usa el código con precaución.
+const idx = rawValue.indexOf(':');
+const cleanWord = normalizeText(rawValue.slice(0, idx));
+let rawPos = rawValue.slice(idx + 1).trim()
+.replace('!', '1').replace('"', '2').replace('·', '3').replace('#', '3')
+.replace('$', '4').replace('%', '5').replace('&', '6').replace('/', '7')
+.replace('(', '8').replace(')', '9');
+const cleanPos = parseInt(rawPos.replace(/\D/g, ''), 10);
+if (cleanWord.length > 0 && cleanPos > 0) {
+targetWord = cleanWord;
+letterPosition = cleanPos;
+currentStep = 0;
+inputEl.value = "";
+inputEl.blur();
+confirmSecretArmed();
+return;
+}
+}
+loadArticle(rawValue);
+}
+document.getElementById('search-btn').addEventListener('click', handleSearch);
+document.getElementById('search-input').addEventListener('keydown', function (e) {
+if (e.key === 'Enter') {
+e.preventDefault();
+handleSearch();
+}
+});
+let exitCount = 0;
+let exitTimer;
+document.getElementById('clean-exit').addEventListener('click', () => {
+exitCount++;
+clearTimeout(exitTimer);
+if (exitCount === 3) {
+window.location.replace("https:" + "//es." + "wikipedia." + "org");
+}
+exitTimer = setTimeout(() => { exitCount = 0; }, 600);
+});
+function handleForcedClick(articleTitle) {
+currentStep++;
+loadArticle(articleTitle);
+}
+async function loadArticle(title) {
+window.scrollTo(0, 1);
+const container = document.getElementById('article-container');
+const loader = document.getElementById('loader');
+container.style.display = 'none';
+loader.style.display = 'block';
+const base = "https:" + "//es." + "wikipedia." + "org";
+const endpointSearch = "/w/rest.php/v1/search/title?q=";
+const endpointHtml = "/api/rest_v1/page/html/";
+const endpointSummary = "/api/rest_v1/page/summary/";
+try {
+// 1. Buscar título exacto
+const searchUrl = base + endpointSearch + encodeURIComponent(title) + "&limit=1";
+const searchRes = await fetch(searchUrl);
+const searchData = await searchRes.json();
+let pageObj = searchData.pages && searchData.pages.at(0);
+// Si la palabra clicada no tiene artículo propio, cargamos uno largo de respaldo para no romper la cadena
+if (!pageObj) {
+const fallbackTitle = SAFE_ARTICLES[currentStep % SAFE_ARTICLES.length];
+const fbRes = await fetch(base + endpointSearch + encodeURIComponent(fallbackTitle) + "&limit=1");
+const fbData = await fbRes.json();
+pageObj = fbData.pages && fbData.pages.at(0);
+}
+// 2. Obtener HTML del artículo y resumen (para extraer la foto principal) en paralelo
+const [htmlRes, summaryRes] = await Promise.all([
+fetch(base + endpointHtml + encodeURIComponent(pageObj.key)),
+fetch(base + endpointSummary + encodeURIComponent(pageObj.key)).catch(() => null)
+]);
+const htmlText = await htmlRes.text();
+let imageUrl = null;
+let imageCaption = pageObj.title;
+if (summaryRes && summaryRes.ok) {
+const summaryData = await summaryRes.json();
+if (summaryData.thumbnail && summaryData.thumbnail.source) {
+// Mejorar resolución de la miniatura si es posible
+imageUrl = summaryData.thumbnail.source.replace(//\d+px-/, '/400px-');
+}
+if (summaryData.description) {
+imageCaption = summaryData.description;
+}
+}
+processAndRender(pageObj.title, htmlText, imageUrl, imageCaption);
+} catch (error) {
+container.innerHTML = "Error" + error.message + "";
+}
+loader.style.display = 'none';
+container.style.display = 'block';
+}
+// Construye una palabra válida garantizada con la letra exacta en la posición exacta
+function buildGuaranteedWord(neededChar, pos) {
+if (pos === 1 && EMERGENCY_WORDS[neededChar]) {
+const list = EMERGENCY_WORDS[neededChar];
+return list[Math.floor(Math.random() * list.length)];
+}
+// Prefijos naturales para colocar la letra en cualquier posición (2, 3, 4, 5...)
+const fillers = ["inter", "sobre", "contra", "extra", "multi", "super", "trans", "macro", "micro", "proto"];
+const baseFiller = fillers.join("");
+const prefix = baseFiller.slice(0, pos - 1);
+const suffixes = ["ción", "miento", "logía", "grafía", "tivo", "dor", "mente"];
+const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+return (prefix + neededChar.toLowerCase() + suffix);
+}
+function processAndRender(title, htmlString, imageUrl, imageCaption) {
+const parser = new DOMParser();
+const doc = parser.parseFromString(htmlString, 'text/html');
+const blocks = Array.from(doc.querySelectorAll('p, h2, h3'))
+.filter(el => el.textContent.trim().length > 25 && !el.closest('.infobox, .navbox, .reflist'))
+.slice(0, 35);
+const isForcing = targetWord.length > 0 && currentStep < targetWord.length;
+const neededChar = isForcing ? targetWord.charAt(currentStep) : null;
+let validLinksFound = 0;
+const tempContainer = document.createElement('div');
+tempContainer.innerHTML = "" + title + "";
+// Insertar foto principal si el artículo tiene una
+if (imageUrl) {
+const imgBox = document.createElement('div');
+imgBox.className = 'wiki-infobox-img';
+imgBox.innerHTML = <img src="${imageUrl}" alt="${title}" loading="lazy"><div class="wiki-infobox-caption">${imageCaption}</div>;
+tempContainer.appendChild(imgBox);
+}
+blocks.forEach(el => {
+const tag = el.tagName.toLowerCase();
+if (tag === 'h2' || tag === 'h3') {
+const secTitle = el.textContent.replace(/\(editar\)/gi, '').trim();
+if (secTitle && secTitle !== "Referencias" && secTitle !== "Enlaces externos") {
+const h3 = document.createElement('h3');
+h3.textContent = secTitle;
+tempContainer.appendChild(h3);
+}
+return;
+}
+el.querySelectorAll('sup, .IPA, .reference').forEach(rem => rem.remove());
+el.querySelectorAll('a').forEach(a => {
+const href = a.getAttribute('href') || "";
+const rel = a.getAttribute('rel') || "";
+const linkText = a.textContent.trim();
+const cleanLinkWord = normalizeText(linkText);
+const isWikiArticle = (rel.includes('WikiLink') || href.startsWith('./') || href.startsWith('/wiki/')) && !href.includes(':');
+const charAtPos = cleanLinkWord.charAt(letterPosition - 1);
+const matchesForce = neededChar && (charAtPos === neededChar) && cleanLinkWord.length >= letterPosition;
+if (isWikiArticle && (matchesForce || !isForcing)) {
+const rawTarget = a.getAttribute('title') || decodeURIComponent(href.replace('./', '').replace('/wiki/', '').replace(/_/g, ' '));
+const newLink = document.createElement('a');
+newLink.className = 'wiki-link';
+newLink.textContent = linkText;
+newLink.setAttribute('onclick', "handleForcedClick('" + rawTarget.replace(/'/g, "\'") + "')");
+a.replaceWith(newLink);
+if (matchesForce) validLinksFound++;
+} else {
+const span = document.createElement('span');
+span.className = 'plain-text';
+span.textContent = linkText;
+a.replaceWith(span);
+}
+});
+const p = document.createElement('p');
+p.innerHTML = el.innerHTML;
+tempContainer.appendChild(p);
+});
+// PLAN B: Si hay menos de 2 enlaces naturales válidos, convertir palabras normales del texto en enlaces azules
+if (isForcing && validLinksFound < 2) {
+const paragraphs = tempContainer.querySelectorAll('p');
+for (let p of paragraphs) {
+// Evitamos tocar nodos que ya tengan enlaces
+const childNodes = Array.from(p.childNodes);
+for (let node of childNodes) {
+if (node.nodeType === Node.TEXT_NODE) {
+const words = node.textContent.split(/(\s+)/);
+let modified = false;
+for (let i = 0; i < words.length; i++) {
+const rawWord = words[i].replace(/[.,;:()¿?¡!"«»]/g, '');
+const cleanW = normalizeText(rawWord);
+if (cleanW.length >= letterPosition && cleanW.charAt(letterPosition - 1) === neededChar && rawWord.length >= 2) {
+const safeTarget = SAFE_ARTICLES[(currentStep + validLinksFound) % SAFE_ARTICLES.length];
+words[i] = words[i].replace(
+rawWord,
+<a class="wiki-link" onclick="handleForcedClick('${safeTarget}')">${rawWord}</a>
+);
+validLinksFound++;
+modified = true;
+if (validLinksFound >= 3) break;
+}
+}
+if (modified) {
+const spanWrapper = document.createElement('span');
+spanWrapper.innerHTML = words.join('');
+node.replaceWith(spanWrapper);
+}
+}
+if (validLinksFound >= 3) break;
+}
+if (validLinksFound >= 3) break;
+}
+}
+// PLAN DE EMERGENCIA (PLAN C): Garantía absoluta 100% si sigue sin haber ninguna palabra válida
+if (isForcing && validLinksFound === 0) {
+const emergencyWord = buildGuaranteedWord(neededChar, letterPosition);
+const safeTarget = SAFE_ARTICLES[currentStep % SAFE_ARTICLES.length];
+const firstP = tempContainer.querySelector('p') || tempContainer;
+const extra = document.createElement('span');
+extra.innerHTML =  En diversos estudios sobre <a class="wiki-link" onclick="handleForcedClick('${safeTarget}')">${emergencyWord}</a> se analiza este concepto en profundidad.;
+firstP.appendChild(extra);
+}
+document.getElementById('article-container').innerHTML = tempContainer.innerHTML;
+}
     </script>
 </body>
 </html>
