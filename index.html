@@ -226,7 +226,7 @@
             currentStep++;
             loadArticle(articleTitle);
         }
-        
+
         async function loadArticle(title) {
             window.scrollTo(0, 1);
             const container = document.getElementById('article-container');
@@ -242,13 +242,17 @@
             try {
                 const searchRes = await fetch(base + endpointSearch + encodeURIComponent(title) + "&limit=1");
                 const searchData = await searchRes.json();
-                let pageObj = searchData.pages && searchData.pages[0];
+                let pageObj = (searchData.pages && searchData.pages.length > 0) ? searchData.pages[0] : null;
                 
                 if (!pageObj) {
                     const fallbackTitle = SAFE_ARTICLES[currentStep % SAFE_ARTICLES.length];
                     const fbRes = await fetch(base + endpointSearch + encodeURIComponent(fallbackTitle) + "&limit=1");
                     const fbData = await fbRes.json();
-                    pageObj = fbData.pages && fbData.pages[0];
+                    pageObj = (fbData.pages && fbData.pages.length > 0) ? fbData.pages[0] : null;
+                }
+
+                if (!pageObj) {
+                    throw new Error("No se pudo conectar con Wikipedia.");
                 }
 
                 const [htmlRes, summaryRes] = await Promise.all([
@@ -280,7 +284,7 @@
             loader.style.display = 'none';
             container.style.display = 'block';
         }
-
+        
         function buildGuaranteedWord(neededChar, pos) {
             if (pos === 1 && EMERGENCY_WORDS[neededChar]) {
                 const list = EMERGENCY_WORDS[neededChar];
